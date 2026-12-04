@@ -1,22 +1,374 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Command Centre</title>
   <style>
     body {
-      background-color: #0a0d14;
-      color: #dbe4f5;
-      font-family: sans-serif;
+      background-color: #0b0b0c;
+      color: #b8bcb8;
+      font-family: "Courier New", monospace;
       padding: 24px;
+      line-height: 1.6;
     }
     h1 {
-      color: #22e5ff;
-      text-shadow: 0 0 12px #22e5ff;
+      color: #3ddc84;
+      letter-spacing: 4px;
+      font-size: 1.6rem;
+      border-bottom: 1px solid #2a2d2a;
+      padding-bottom: 12px;
+    }
+    .status {
+      color: #7a807a;
+    }
+    .status .cursor {
+      color: #3ddc84;
+      animation: blink 1s steps(1) infinite;
+    }
+    /* Makes the cursor switch on and off */
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Navigation bar */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
+    nav button {
+      background: #151616;
+      color: #b8bcb8;
+      border: 1px solid #2a2d2a;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    nav button.active {
+      color: #3ddc84;
+      border-color: #3ddc84;
+    }
+
+    /* Sections: hidden unless they have the "active" class */
+    .panel {
+      display: none;
+      border: 1px solid #2a2d2a;
+      background: #121313;
+      padding: 16px;
+    }
+    .panel.active {
+      display: block;
+    }
+    .panel h2 {
+      color: #3ddc84;
+      font-size: 1.1rem;
+      margin-top: 0;
+    }
+
+    /* Dashboard */
+    .welcome {
+      color: #b8bcb8;
+      margin-bottom: 20px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: #151616;
+      border: 1px solid #2a2d2a;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .card:hover {
+      border-color: #3ddc84;
+    }
+    .card strong {
+      display: block;
+      color: #3ddc84;
+      margin-bottom: 4px;
+    }
+    .card small {
+      color: #7a807a;
+    }
+
+    /* Current projects list */
+    .section-title {
+      color: #7a807a;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      margin: 28px 0 10px;
+    }
+    .project-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #151616;
+      border: 1px solid #2a2d2a;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .tag.progress {
+      color: #3ddc84;
+      border-color: #3ddc84;
+    }
+    .tag.completed {
+      color: #b8bcb8;
+      border-color: #7a807a;
+    }
+    .tag.planned {
+      color: #7a807a;
+      border-color: #2a2d2a;
+    }
+
+    /* Recent activity */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .add-row input {
+      flex: 1;
+      background: #0b0b0c;
+      color: #b8bcb8;
+      border: 1px solid #2a2d2a;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 16px;
+      min-width: 0;
+    }
+    .add-row input:focus {
+      outline: none;
+      border-color: #3ddc84;
+    }
+    .add-row button,
+    .small-btn {
+      background: #151616;
+      color: #3ddc84;
+      border: 1px solid #3ddc84;
+      padding: 10px 14px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .small-btn {
+      color: #7a807a;
+      border-color: #2a2d2a;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      margin-top: 8px;
+    }
+    #activityList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    #activityList li {
+      border-left: 2px solid #3ddc84;
+      padding: 4px 10px;
+      margin-bottom: 6px;
+      background: #151616;
+    }
+    #activityList li .date {
+      color: #7a807a;
     }
   </style>
 </head>
 <body>
   <h1>THE COMMAND CENTRE</h1>
-  <p>System online.</p>
+  <p class="status">&gt; system online <span id="clock"></span><span class="cursor">_</span></p>
+
+  <nav>
+    <button class="active" data-target="dashboard">Dashboard</button>
+    <button data-target="archive">Project Archive</button>
+    <button data-target="lab">The Lab</button>
+    <button data-target="log">Personal Log</button>
+  </nav>
+
+  <section id="dashboard" class="panel active">
+    <h2>DASHBOARD</h2>
+    <p class="welcome">&gt; Welcome back, operator. All systems ready.</p>
+
+    <div class="cards">
+      <div class="card" data-target="archive">
+        <strong>[ Project Archive ]</strong>
+        <small>Everything you've built</small>
+      </div>
+      <div class="card" data-target="lab">
+        <strong>[ The Lab ]</strong>
+        <small>Experiments and ideas</small>
+      </div>
+      <div class="card" data-target="log">
+        <strong>[ Personal Log ]</strong>
+        <small>Notes and progress</small>
+      </div>
+    </div>
+
+    <p class="section-title">// CURRENT PROJECTS</p>
+
+    <div class="project-row">
+      <span>The Command Centre</span>
+      <span class="tag progress">In Progress</span>
+    </div>
+    <div class="project-row">
+      <span>Your next idea</span>
+      <span class="tag planned">Planned</span>
+    </div>
+
+    <p class="section-title">// RECENT ACTIVITY</p>
+
+    <div class="add-row">
+      <input id="activityInput" type="text" placeholder="> log something you did..." maxlength="80">
+      <button id="addActivity">Add</button>
+    </div>
+    <ul id="activityList"></ul>
+    <button id="clearActivity" class="small-btn">Clear all</button>
+  </section>
+
+  <section id="archive" class="panel">
+    <h2>PROJECT ARCHIVE</h2>
+    <p>Your projects will live here.</p>
+  </section>
+
+  <section id="lab" class="panel">
+    <h2>THE LAB</h2>
+    <p>Experiments and unfinished ideas will go here.</p>
+  </section>
+
+  <section id="log" class="panel">
+    <h2>PERSONAL LOG</h2>
+    <p>Your notes and journal will go here.</p>
+  </section>
+
+  <script>
+    /* ---------- NAVIGATION ---------- */
+    const buttons = document.querySelectorAll("nav button");
+    const panels = document.querySelectorAll(".panel");
+    const cards = document.querySelectorAll(".card");
+
+    /** @param {string} id */
+    function showSection(id) {
+      panels.forEach(function (p) { p.classList.remove("active"); });
+      buttons.forEach(function (b) { b.classList.remove("active"); });
+
+      document.getElementById(id).classList.add("active");
+      document.querySelector('nav button[data-target="' + id + '"]').classList.add("active");
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        showSection(button.dataset.target);
+      });
+    });
+
+    cards.forEach(function (card) {
+      card.addEventListener("click", function () {
+        showSection(card.dataset.target);
+      });
+    });
+
+    /* ---------- LIVE CLOCK ---------- */
+    const clock = document.getElementById("clock");
+
+    function updateClock() {
+      const now = new Date();
+      clock.textContent = "| " +
+        now.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }) +
+        " " + now.toLocaleTimeString("en-GB");
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000); // run again every 1000 milliseconds (1 second)
+
+    /* ---------- RECENT ACTIVITY (saved in localStorage) ---------- */
+    const activityInput = document.getElementById("activityInput");
+    const activityList = document.getElementById("activityList");
+    const addButton = document.getElementById("addActivity");
+    const clearButton = document.getElementById("clearActivity");
+
+    // localStorage can only store text, so we save the list as text (JSON)
+    function loadActivity() {
+      try {
+        const saved = localStorage.getItem("cc_activity");
+        if (saved) { return JSON.parse(saved); }
+      } catch (error) {
+        // If something goes wrong, we just start with an empty list
+      }
+      return [];
+    }
+
+    function saveActivity(list) {
+      localStorage.setItem("cc_activity", JSON.stringify(list));
+    }
+
+    let activity = loadActivity();
+
+    // Draws the list on the screen
+    function renderActivity() {
+      activityList.innerHTML = "";
+
+      if (activity.length === 0) {
+        const empty = document.createElement("li");
+        empty.textContent = "> nothing logged yet";
+        activityList.appendChild(empty);
+        return;
+      }
+
+      activity.forEach(function (item) {
+        const li = document.createElement("li");
+
+        const date = document.createElement("span");
+        date.className = "date";
+        date.textContent = item.date + ": ";
+
+        const text = document.createElement("span");
+        text.textContent = item.text;
+
+        li.appendChild(date);
+        li.appendChild(text);
+        activityList.appendChild(li);
+      });
+    }
+
+    function addActivity() {
+      const text = activityInput.value.trim();
+      if (text === "") { return; } // do nothing if the box is empty
+
+      const date = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+
+      activity.unshift({ date: date, text: text }); // unshift = add to the top
+      activity = activity.slice(0, 8);              // keep only the newest 8
+      saveActivity(activity);
+      renderActivity();
+      activityInput.value = "";
+    }
+
+    addButton.addEventListener("click", addActivity);
+
+    // Pressing Enter also adds the line
+    activityInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") { addActivity(); }
+    });
+
+    clearButton.addEventListener("click", function () {
+      if (confirm("Clear all recent activity?")) {
+        activity = [];
+        saveActivity(activity);
+        renderActivity();
+      }
+    });
+
+    renderActivity(); // show the list when the page first loads
+  </script>
 </body>
 </html>
